@@ -2,7 +2,7 @@
 
 Satu aplikasi Next.js untuk website publik sekaligus portal manajemen sekolah: berita, galeri, PPDB, autentikasi, RBAC, dashboard per peran, jadwal, absensi QR manual, nilai, e-learning, CMS, notifikasi, portal orang tua, dan laporan.
 
-> **Status implementasi: Tahap 1–5 selesai, tervalidasi lokal, dan sudah deploy produksi.** Build produksi, typecheck, audit dependensi, smoke test runtime 72/72 pemeriksaan, serta verifikasi produksi di Vercel lolos. Lihat [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+> **Status implementasi: Tahap 1–5 selesai, tervalidasi lokal, dan sudah deploy produksi.** Build produksi, typecheck, audit dependensi, smoke test runtime 72/72 pemeriksaan, serta verifikasi produksi di Vercel lolos. Halaman publik memakai cache/ISR, dan fungsi produksi ditempatkan di region Tokyo agar dekat dengan database Turso. Lihat [DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Kenapa tidak Laravel + MySQL?
 
@@ -50,13 +50,22 @@ npm run smoke       # uji runtime (server harus berjalan; data uji dibersihkan o
 
 **Publik:** Beranda, Profil, Program Keahlian (+ detail), Akademik, Berita (+ detail), Prestasi, Galeri (lightbox), PPDB (form tersimpan ke DB), Kontak (pesan tersimpan ke DB), Login, Lupa Password, `robots.txt`, dan `sitemap.xml`.
 
-**Dashboard & manajemen:** Ringkasan, dashboard per peran, Manajemen Pengguna, Pengaturan Website, Audit Log, dan Data Master (Tahun Ajaran, Semester, Program Keahlian, Kelas, Guru, Siswa, Orang Tua, Mata Pelajaran) dengan pencarian, pagination, CRUD, import/export Excel, pembuatan akun, dan kartu QR siswa.
+**Dashboard & manajemen:** Ringkasan, dashboard per peran, Manajemen Pengguna, Pengaturan Website, Audit Log, dan Data Master (Tahun Ajaran, Semester, Program Keahlian Website, Jurusan/Kompetensi, Kelas, Guru, Siswa, Orang Tua, Mata Pelajaran) dengan pencarian, pagination, CRUD, import/export Excel, pembuatan akun, dan kartu QR siswa. Konten Program Keahlian yang tampil di website diedit melalui **Data Master → Program Keahlian (Website)**.
 
 **Akademik:** Jadwal pelajaran dengan deteksi bentrok kelas/guru, sesi absensi dengan kode unik, check-in manual memakai kode sesi + token QR, koreksi presensi, komponen nilai dengan batas bobot 100%, input nilai massal, ringkasan nilai berbobot, materi, tugas, pengumpulan tugas oleh siswa, dan penilaian.
 
 **Integrasi:** CMS Berita/Prestasi/Galeri/Pengumuman, tinjauan & verifikasi PPDB admin, penerimaan pendaftar menjadi siswa, notifikasi internal, relasi orang tua–siswa, portal orang tua, dashboard eksekutif, ekspor Excel/PDF, dan audit log untuk aksi penting.
 
 **Keamanan:** Validasi Zod, sanitasi HTML, permission dicek di server, password di-hash, rate limit login/PPDB, upload tidak diaktifkan, tidak ada secret di frontend, dan histori perubahan tercatat.
+
+## Optimasi performa
+
+- Halaman publik dirender statis dengan ISR 5 menit, bukan SSR `force-dynamic`.
+- Kueri database publik dibungkus cache bertag `public-content`; admin memicu revalidasi tag dan path setelah perubahan settings, CMS, data master, PPDB, pengguna, atau presensi.
+- Detail berita dan program keahlian dipre-render melalui `generateStaticParams`; slug baru tetap dapat dirender saat pertama kali dibuka.
+- Font Plus Jakarta Sans dimuat mandiri lewat `next/font` sehingga tidak ada CSS Google Fonts yang memblokir render.
+- `vercel.json` menempatkan Vercel Functions di `hnd1` (Tokyo), satu region dengan database Turso produksi.
+- Pengukuran setelah cache hangat: TTFB halaman publik sekitar **0,25–0,42 detik** dari lokasi pengujian. Request pertama setelah deploy masih lebih lambat karena cold start.
 
 ## Batasan yang disengaja
 
@@ -70,12 +79,13 @@ npm run smoke       # uji runtime (server harus berjalan; data uji dibersihkan o
 
 - GitHub: https://github.com/Sonilesmana/smk-yp79
 - Vercel: https://smk-yp79.vercel.app
-- Database produksi: Turso `smk-yp79-prod`
+- Database produksi: Turso `smk-yp79-prod` (Tokyo)
 - Git repository sudah terhubung ke Vercel (branch `main` → production).
+- Vercel Functions: region `hnd1` (Tokyo) melalui `vercel.json`.
 - Environment variable produksi: `SESSION_SECRET`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `NEXT_PUBLIC_SITE_URL`.
 - Halaman publik dapat diakses tanpa login Vercel; dashboard tetap dilindungi oleh autentikasi aplikasi.
 
-Verifikasi produksi: Beranda, Berita, dan `robots.txt` merespons `200`; login admin, dashboard admin, dan ringkasan laporan juga `200`.
+Verifikasi produksi: Beranda, Berita, Profil, Program Keahlian, detail berita, Prestasi, Galeri, PPDB, Kontak, `robots.txt`, dan `sitemap.xml` merespons `200`. `/dashboard/admin` tanpa login mengarah ke `/login`, dan `/api/reports/summary` tanpa login merespons `401`. Login admin, dashboard admin, dan ringkasan laporan tetap berfungsi.
 
 Detail lengkap ada di [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 

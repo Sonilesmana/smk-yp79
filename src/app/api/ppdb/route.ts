@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { execute, queryOne } from "@/lib/db";
 import { clientIp } from "@/lib/auth";
+import { revalidatePublicContent } from "@/lib/revalidate";
 
 export const runtime = "nodejs";
 
@@ -96,5 +97,6 @@ export async function POST(request: Request) {
     [crypto.randomUUID(), registrationNo, "Pendaftaran baru dari formulir publik", clientIp(request.headers)],
   );
 
+  revalidatePublicContent();
   return NextResponse.json({ registrationNo }, { status: 201 });
 }

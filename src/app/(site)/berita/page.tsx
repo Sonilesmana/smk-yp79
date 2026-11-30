@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import { NewsCard } from "@/components/site/Cards";
 import { PageHero } from "@/components/site/PageHero";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { getPublishedNews } from "@/lib/services/content";
+import { getPublicNews } from "@/lib/services/public-content";
 
 export const metadata: Metadata = { title: "Berita" };
-export const dynamic = "force-dynamic";
 
 export default async function BeritaPage() {
-  const news = await getPublishedNews(24);
+  const news = await getPublicNews(24);
   return (
     <>
       <PageHero

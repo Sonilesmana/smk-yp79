@@ -4,6 +4,7 @@ import sanitizeHtml from "sanitize-html";
 import { z } from "zod";
 import { apiGuard, clientIp, logAudit } from "@/lib/auth";
 import { execute, queryAll, queryOne } from "@/lib/db";
+import { revalidatePublicContent } from "@/lib/revalidate";
 
 export const runtime = "nodejs";
 
@@ -134,5 +135,6 @@ export async function POST(request: Request) {
     detail: `Pengumuman "${data.title}" ditambahkan`,
     ipAddress: clientIp(request.headers),
   });
+  revalidatePublicContent();
   return NextResponse.json({ ok: true, id }, { status: 201 });
 }

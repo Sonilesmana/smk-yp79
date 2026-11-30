@@ -5,6 +5,7 @@ import { z } from "zod";
 import { apiGuard, clientIp, logAudit } from "@/lib/auth";
 import { execute, queryAll, queryOne } from "@/lib/db";
 import { slugify } from "@/lib/utils";
+import { revalidatePublicContent } from "@/lib/revalidate";
 
 export const runtime = "nodejs";
 
@@ -184,6 +185,7 @@ export async function POST(request: Request) {
       detail: `Berita "${data.title}" ditambahkan`,
       ipAddress: clientIp(request.headers),
     });
+    revalidatePublicContent();
     return NextResponse.json({ ok: true, id }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

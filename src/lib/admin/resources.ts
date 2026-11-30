@@ -12,6 +12,7 @@ export type FieldKind =
   | "date"
   | "select"
   | "textarea"
+  | "list"
   | "boolean";
 
 export interface FieldDef {
@@ -158,6 +159,41 @@ export const RESOURCES: ResourceDef[] = [
     ],
     searchColumns: ["d.code", "d.name", "d.head_name"],
     orderBy: "d.sort_order, d.name",
+    exportOrderBy: "sort_order, name",
+    softDelete: false,
+    hasUpdatedAt: true,
+  },
+  {
+    key: "programs",
+    label: "Program Keahlian (Publik)",
+    singular: "Program Keahlian",
+    table: "programs",
+    alias: "p",
+    viewPermission: "departments.view",
+    managePermission: "departments.manage",
+    fields: [
+      { key: "slug", label: "Slug", kind: "text", required: true, maxLength: 180, help: "Contoh: teknik-komputer-dan-jaringan" },
+      { key: "name", label: "Nama Program", kind: "text", required: true, maxLength: 160 },
+      { key: "description", label: "Deskripsi Singkat", kind: "textarea", maxLength: 1000 },
+      { key: "image_url", label: "URL Gambar", kind: "text", maxLength: 500 },
+      { key: "competencies", label: "Kompetensi", kind: "list", help: "Satu item per baris atau dipisah koma." },
+      { key: "curriculum", label: "Materi Kurikulum", kind: "list", help: "Satu item per baris atau dipisah koma." },
+      { key: "facilities", label: "Fasilitas", kind: "list", help: "Satu item per baris atau dipisah koma." },
+      { key: "projects", label: "Proyek Praktik", kind: "list", help: "Satu item per baris atau dipisah koma." },
+      { key: "careers", label: "Prospek Karier", kind: "list", help: "Satu item per baris atau dipisah koma." },
+      { key: "certification", label: "Sertifikasi", kind: "list", help: "Satu item per baris atau dipisah koma." },
+      { key: "is_active", label: "Tampilkan di website", kind: "boolean" },
+      { key: "sort_order", label: "Urutan", kind: "number" },
+    ],
+    selectSql: "SELECT p.id, p.slug, p.name, p.description, p.image_url, p.is_active, p.sort_order",
+    fromSql: "FROM programs p",
+    listColumns: [
+      { key: "slug", label: "Slug" },
+      { key: "name", label: "Program" },
+      { key: "is_active", label: "Status" },
+    ],
+    searchColumns: ["p.slug", "p.name", "p.description"],
+    orderBy: "p.sort_order, p.name",
     exportOrderBy: "sort_order, name",
     softDelete: false,
     hasUpdatedAt: true,
@@ -382,6 +418,18 @@ export function validatePayload(
         value === true || value === 1 || value === "1" || value === "true" || value === "on"
           ? 1
           : 0;
+      continue;
+    }
+
+    if (field.kind === "list") {
+      const rawList =
+        typeof value === "string" ? value : value === null || value === undefined ? "" : String(value);
+      const items = rawList
+        .split(/[\n,]/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+      if (field.required && items.length === 0) errors[field.key] = "Wajib diisi.";
+      data[field.key] = JSON.stringify(items);
       continue;
     }
 

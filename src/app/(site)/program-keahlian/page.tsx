@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import { ProgramCard } from "@/components/site/Cards";
 import { PageHero } from "@/components/site/PageHero";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { getPrograms } from "@/lib/services/content";
+import { getPublicPrograms } from "@/lib/services/public-content";
 
 export const metadata: Metadata = { title: "Program Keahlian" };
-export const dynamic = "force-dynamic";
 
 export default async function ProgramsPage() {
-  const programs = await getPrograms();
+  const programs = await getPublicPrograms();
   return (
     <>
       <PageHero

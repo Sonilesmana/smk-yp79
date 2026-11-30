@@ -3,13 +3,12 @@ import { Trophy } from "lucide-react";
 import { AchievementCard } from "@/components/site/Cards";
 import { PageHero } from "@/components/site/PageHero";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { getAchievements } from "@/lib/services/content";
+import { getPublicAchievements } from "@/lib/services/public-content";
 
 export const metadata: Metadata = { title: "Prestasi" };
-export const dynamic = "force-dynamic";
 
 export default async function PrestasiPage() {
-  const achievements = await getAchievements(50);
+  const achievements = await getPublicAchievements(50);
   return (
     <>
       <PageHero

@@ -3,6 +3,7 @@ import type { Value } from "@libsql/client";
 import { z } from "zod";
 import { clientIp, logAudit, apiGuard } from "@/lib/auth";
 import { execute, queryOne } from "@/lib/db";
+import { revalidatePublicContent } from "@/lib/revalidate";
 
 export const runtime = "nodejs";
 
@@ -200,5 +201,6 @@ export async function POST(request: Request, { params }: Context) {
     ipAddress: clientIp(request.headers),
   });
 
+  revalidatePublicContent();
   return NextResponse.json({ ok: true, studentId, nis: data.nis }, { status: 201 });
 }

@@ -34,6 +34,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
+          "var(--font-plus-jakarta)",
           '"Plus Jakarta Sans"',
           "Inter",
           "Manrope",

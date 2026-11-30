@@ -3,13 +3,12 @@ import { Building2, GraduationCap, Target, Users } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
 import { PlaceholderBadge } from "@/components/site/PlaceholderBadge";
 import { ProgramCard } from "@/components/site/Cards";
-import { getPrograms, getSettings } from "@/lib/services/content";
+import { getPublicPrograms, getPublicSettings } from "@/lib/services/public-content";
 
 export const metadata: Metadata = { title: "Profil Sekolah" };
-export const dynamic = "force-dynamic";
 
 export default async function ProfilPage() {
-  const [settings, programs] = await Promise.all([getSettings(), getPrograms()]);
+  const [settings, programs] = await Promise.all([getPublicSettings(), getPublicPrograms()]);
   const value = (key: string, fallback = "Belum diisi.") => settings[key]?.value || fallback;
 
   const blocks = [

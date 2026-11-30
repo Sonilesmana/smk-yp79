@@ -6,7 +6,7 @@ import { LoginForm } from "@/components/auth/LoginForm";
 import { Logo } from "@/components/site/Logo";
 import { getCurrentUser } from "@/lib/auth";
 import { dashboardPath } from "@/lib/rbac";
-import { getSetting } from "@/lib/services/content";
+import { getPublicSetting } from "@/lib/services/public-content";
 
 export const metadata: Metadata = { title: "Login" };
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage() {
   const user = await getCurrentUser();
   if (user) redirect(dashboardPath(user.role));
-  const schoolName = await getSetting("school_name", "SMK YP 79 Majalaya");
+  const schoolName = await getPublicSetting("school_name", "SMK YP 79 Majalaya");
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">

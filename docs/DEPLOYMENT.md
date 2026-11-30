@@ -9,12 +9,15 @@ Repository yang dipakai: **https://github.com/Sonilesmana/smk-yp79**
 | GitHub | `Sonilesmana/smk-yp79`, branch `main`, commit awal `914ff80` |
 | Vercel project | `slp-roject1/smk-yp79` |
 | Production URL | https://smk-yp79.vercel.app |
-| Database | Turso `smk-yp79-prod` |
+| Deployment performa | `dpl_9u7DrJbubmgWDbtdUhYZba52cis8` |
+| Database | Turso `smk-yp79-prod` (Tokyo) |
+| Vercel Functions | Region `hnd1` (Tokyo) melalui `vercel.json` |
 | Environment | `SESSION_SECRET`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `NEXT_PUBLIC_SITE_URL` |
 | Framework preset | `nextjs` |
+| Render publik | Static + ISR 5 menit, cache data bertag `public-content` |
 | Git connection | Terhubung; `main` adalah production branch |
 | Deployment Protection | SSO protection dimatikan agar website publik bisa diakses |
-| Verifikasi | `/`, `/berita`, `/robots.txt`, login admin, `/dashboard/admin`, `/api/reports/summary` semuanya `200` |
+| Verifikasi | Semua halaman publik, detail berita, `robots.txt`, dan `sitemap.xml` merespons `200`; dashboard tanpa login `307` ke `/login`; API laporan tanpa login `401` |
 
 > Akun admin produksi masih memakai password awal `Admin123!`. Segera ganti setelah login pertama.
 
@@ -107,8 +110,18 @@ Nilai `NEXT_PUBLIC_SITE_URL` harus berupa URL final, misalnya `https://smk-yp79.
 2. Buka `/login`, masuk dengan `admin` / `Admin123!`, lalu **segera ganti password**.
 3. Buka **Pengaturan Website** dan hapus semua teks berprefix `[Contoh]`.
 4. Isi data master melalui modul administrasi; jangan biarkan data placeholder tampil sebagai data resmi.
-5. Cek satu dashboard per peran yang tersedia, jadwal, absensi, nilai, e-learning, CMS, PPDB admin, notifikasi, portal orang tua, dan laporan.
-6. Pastikan `robots.txt` dan `sitemap.xml` dapat diakses.
+5. Edit konten program keahlian yang tampil di website melalui **Data Master → Program Keahlian (Website)**, bukan menu Jurusan/Kompetensi internal.
+6. Cek satu dashboard per peran yang tersedia, jadwal, absensi, nilai, e-learning, CMS, PPDB admin, notifikasi, portal orang tua, dan laporan.
+7. Pastikan `robots.txt` dan `sitemap.xml` dapat diakses.
+
+## Optimasi performa produksi
+
+- Semua halaman publik memakai ISR `revalidate = 300`; data dari Turso dibungkus `unstable_cache` dengan tag `public-content`.
+- Setelah settings, CMS, data master, PPDB, pengguna, atau presensi berubah, route handler memanggil `revalidateTag("public-content", { expire: 0 })` dan `revalidatePath(...)` agar konten baru langsung terlihat.
+- Detail berita dan program memakai `generateStaticParams`; halaman baru tetap bisa dibuka lewat dynamic params.
+- `next/font/google` menyajikan Plus Jakarta Sans dari domain sendiri sehingga tidak ada request CSS font eksternal yang memblokir render.
+- `vercel.json` mengatur `regions: ["hnd1"]` agar function berada di Tokyo, dekat dengan Turso `aws-ap-northeast-1`.
+- Hasil ukur setelah cache hangat: TTFB halaman publik sekitar **0,25–0,42 detik**. Request pertama setelah deploy dapat lebih lambat karena cold start.
 
 ## Setup agen Vercel (opsional, sudah dilakukan di mesin ini)
 

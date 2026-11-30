@@ -17,26 +17,23 @@ import { GalleryGrid } from "@/components/site/GalleryGrid";
 import { PlaceholderBadge } from "@/components/site/PlaceholderBadge";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import {
-  getAchievements,
-  getDashboardStats,
-  getGalleries,
-  getPrograms,
-  getPublishedNews,
-  getSetting,
-  getSettings,
-} from "@/lib/services/content";
+  getPublicAchievements,
+  getPublicGalleries,
+  getPublicNews,
+  getPublicPrograms,
+  getPublicSettings,
+  getPublicStats,
+} from "@/lib/services/public-content";
 import { parseList } from "@/lib/utils";
-
-export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const [settings, programs, news, achievements, galleries, stats] = await Promise.all([
-    getSettings(),
-    getPrograms(),
-    getPublishedNews(3),
-    getAchievements(3),
-    getGalleries(),
-    getDashboardStats(),
+    getPublicSettings(),
+    getPublicPrograms(),
+    getPublicNews(3),
+    getPublicAchievements(3),
+    getPublicGalleries(),
+    getPublicStats(),
   ]);
 
   const value = (key: string, fallback = "") => settings[key]?.value || fallback;

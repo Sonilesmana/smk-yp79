@@ -3,26 +3,20 @@ import Link from "next/link";
 import { CalendarDays, ClipboardList, Clock3, GraduationCap, LockKeyhole } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
 import { PlaceholderBadge } from "@/components/site/PlaceholderBadge";
-import { getAcademicYears } from "@/lib/services/content";
-import { queryOne } from "@/lib/db";
+import {
+  getPublicAcademicCounts,
+  getPublicAcademicYears,
+} from "@/lib/services/public-content";
 
 export const metadata: Metadata = { title: "Akademik" };
-export const dynamic = "force-dynamic";
 
 export default async function AkademikPage() {
-  const years = await getAcademicYears();
-  let subjectCount = 0;
-  let scheduleCount = 0;
-  try {
-    const [subjects, schedules] = await Promise.all([
-      queryOne<{ total: number }>("SELECT COUNT(*) AS total FROM subjects WHERE is_active = 1"),
-      queryOne<{ total: number }>("SELECT COUNT(*) AS total FROM schedules"),
-    ]);
-    subjectCount = Number(subjects?.total ?? 0);
-    scheduleCount = Number(schedules?.total ?? 0);
-  } catch {
-    // Empty state ditampilkan jika database belum diinisialisasi.
-  }
+  const [years, counts] = await Promise.all([
+    getPublicAcademicYears(),
+    getPublicAcademicCounts(),
+  ]);
+  const subjectCount = counts.subjects;
+  const scheduleCount = counts.schedules;
 
   return (
     <>

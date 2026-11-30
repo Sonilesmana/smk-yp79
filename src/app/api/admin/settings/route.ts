@@ -3,6 +3,7 @@ import { z } from "zod";
 import { clientIp, getCurrentUser, logAudit } from "@/lib/auth";
 import { execute } from "@/lib/db";
 import { hasPermission } from "@/lib/rbac";
+import { revalidatePublicContent } from "@/lib/revalidate";
 
 export const runtime = "nodejs";
 
@@ -46,5 +47,6 @@ export async function POST(request: Request) {
     ipAddress: clientIp(request.headers),
   });
 
+  revalidatePublicContent();
   return NextResponse.json({ ok: true });
 }

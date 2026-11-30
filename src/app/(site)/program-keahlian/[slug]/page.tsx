@@ -5,10 +5,13 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Award, BriefcaseBusiness, FlaskConical, Laptop } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
 import { PlaceholderBadge } from "@/components/site/PlaceholderBadge";
-import { getProgramBySlug } from "@/lib/services/content";
+import { getPublicProgramBySlug, getPublicPrograms } from "@/lib/services/public-content";
 import { parseList } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export async function generateStaticParams() {
+  const programs = await getPublicPrograms();
+  return programs.map((program) => ({ slug: program.slug }));
+}
 
 export async function generateMetadata({
   params,
@@ -16,7 +19,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const program = await getProgramBySlug(slug);
+  const program = await getPublicProgramBySlug(slug);
   return { title: program?.name || "Program Keahlian" };
 }
 
@@ -26,7 +29,7 @@ export default async function ProgramDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const program = await getProgramBySlug(slug);
+  const program = await getPublicProgramBySlug(slug);
   if (!program) notFound();
 
   const sections = [

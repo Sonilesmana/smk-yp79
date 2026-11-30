@@ -5,10 +5,13 @@ import { ArrowLeft, CalendarDays } from "lucide-react";
 import sanitizeHtml from "sanitize-html";
 import { PageHero } from "@/components/site/PageHero";
 import { PlaceholderBadge } from "@/components/site/PlaceholderBadge";
-import { getNewsBySlug } from "@/lib/services/content";
+import { getPublicNews, getPublicNewsBySlug } from "@/lib/services/public-content";
 import { formatDate } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export async function generateStaticParams() {
+  const news = await getPublicNews(50);
+  return news.map((item) => ({ slug: item.slug }));
+}
 
 export async function generateMetadata({
   params,
@@ -16,7 +19,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const news = await getNewsBySlug(slug);
+  const news = await getPublicNewsBySlug(slug);
   return {
     title: news?.title || "Berita",
     description: news?.seo_description || news?.summary,
@@ -25,7 +28,7 @@ export async function generateMetadata({
 
 export default async function NewsDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const news = await getNewsBySlug(slug);
+  const news = await getPublicNewsBySlug(slug);
   if (!news) notFound();
 
   return (

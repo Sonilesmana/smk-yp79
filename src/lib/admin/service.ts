@@ -31,6 +31,7 @@ export async function createRow(
 ): Promise<string> {
   const payload: Record<string, unknown> = { ...data, id: crypto.randomUUID() };
   if (resource.key === "students") payload.qr_token = crypto.randomUUID();
+  if (resource.key === "programs") payload.is_placeholder = 0;
 
   const columns = Object.keys(payload);
   await execute(
@@ -59,6 +60,7 @@ export async function updateRow(
   ipAddress: string | null,
 ): Promise<void> {
   const payload = { ...data };
+  if (resource.key === "programs") payload.is_placeholder = 0;
   const columns = Object.keys(payload);
   if (resource.hasUpdatedAt) {
     payload.updated_at = "datetime('now')";

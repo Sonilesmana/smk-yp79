@@ -5,6 +5,7 @@ import { z } from "zod";
 import { apiGuard, clientIp, logAudit } from "@/lib/auth";
 import { execute, queryOne } from "@/lib/db";
 import { slugify } from "@/lib/utils";
+import { revalidatePublicContent } from "@/lib/revalidate";
 
 export const runtime = "nodejs";
 
@@ -170,6 +171,7 @@ export async function PUT(request: Request, { params }: Context) {
       detail: `Berita "${data.title}" diperbarui`,
       ipAddress: clientIp(request.headers),
     });
+    revalidatePublicContent();
     return NextResponse.json({ ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -203,5 +205,6 @@ export async function DELETE(request: Request, { params }: Context) {
     detail: `Berita "${existing.title}" dihapus`,
     ipAddress: clientIp(request.headers),
   });
+  revalidatePublicContent();
   return NextResponse.json({ ok: true });
 }

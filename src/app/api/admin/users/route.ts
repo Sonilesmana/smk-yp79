@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { revalidatePublicContent } from "@/lib/revalidate";
 import { hashPassword, clientIp, getCurrentUser, logAudit, createSession } from "@/lib/auth";
 import { execute, queryOne } from "@/lib/db";
 import { hasPermission, ROLES } from "@/lib/rbac";
@@ -52,5 +53,6 @@ export async function POST(request: Request) {
     ipAddress: clientIp(request.headers),
   });
 
+  revalidatePublicContent();
   return NextResponse.json({ ok: true }, { status: 201 });
 }

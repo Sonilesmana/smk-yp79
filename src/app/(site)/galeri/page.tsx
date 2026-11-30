@@ -3,13 +3,12 @@ import { Image as ImageIcon } from "lucide-react";
 import { GalleryGrid } from "@/components/site/GalleryGrid";
 import { PageHero } from "@/components/site/PageHero";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { getGalleries } from "@/lib/services/content";
+import { getPublicGalleries } from "@/lib/services/public-content";
 
 export const metadata: Metadata = { title: "Galeri" };
-export const dynamic = "force-dynamic";
 
 export default async function GaleriPage() {
-  const galleries = await getGalleries();
+  const galleries = await getPublicGalleries();
   const images = galleries.flatMap((album) => album.images ?? []);
   return (
     <>

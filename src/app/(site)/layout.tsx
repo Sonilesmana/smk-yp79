@@ -1,18 +1,20 @@
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
-import { getSetting } from "@/lib/services/content";
+import { getPublicSetting } from "@/lib/services/public-content";
 
-export const dynamic = "force-dynamic";
+/** Halaman publik dirender sekali lalu di-refresh dari CDN; mutasi admin
+ *  membatalkan cache melalui revalidatePublicContent(). */
+export const revalidate = 300;
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [schoolName, address, phone, email, facebook, instagram, youtube] = await Promise.all([
-    getSetting("school_name", "SMK YP 79 Majalaya"),
-    getSetting("address", "Alamat belum diisi."),
-    getSetting("phone", "-"),
-    getSetting("email", "-"),
-    getSetting("social_facebook"),
-    getSetting("social_instagram"),
-    getSetting("social_youtube"),
+    getPublicSetting("school_name", "SMK YP 79 Majalaya"),
+    getPublicSetting("address", "Alamat belum diisi."),
+    getPublicSetting("phone", "-"),
+    getPublicSetting("email", "-"),
+    getPublicSetting("social_facebook"),
+    getPublicSetting("social_instagram"),
+    getPublicSetting("social_youtube"),
   ]);
 
   return (

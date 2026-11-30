@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/site/ContactForm";
 import { PageHero } from "@/components/site/PageHero";
-import { getSettings } from "@/lib/services/content";
+import { getPublicSettings } from "@/lib/services/public-content";
 
 export const metadata: Metadata = { title: "Kontak" };
-export const dynamic = "force-dynamic";
 
 export default async function KontakPage() {
-  const settings = await getSettings();
+  const settings = await getPublicSettings();
   const value = (key: string) => settings[key]?.value || "Belum diisi.";
   const contacts = [
     { icon: MapPin, label: "Alamat", value: value("address") },

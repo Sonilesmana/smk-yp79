@@ -3,13 +3,15 @@ import { CheckCircle2, ClipboardCheck, FileText, Users } from "lucide-react";
 import { PPDBForm } from "@/components/site/PPDBForm";
 import { PageHero } from "@/components/site/PageHero";
 import { PlaceholderBadge } from "@/components/site/PlaceholderBadge";
-import { getDepartments, getSettings } from "@/lib/services/content";
+import { getPublicDepartments, getPublicSettings } from "@/lib/services/public-content";
 
 export const metadata: Metadata = { title: "PPDB Online" };
-export const dynamic = "force-dynamic";
 
 export default async function PPDBPage() {
-  const [settings, departments] = await Promise.all([getSettings(), getDepartments()]);
+  const [settings, departments] = await Promise.all([
+    getPublicSettings(),
+    getPublicDepartments(),
+  ]);
   const value = (key: string, fallback = "Belum diisi.") => settings[key]?.value || fallback;
 
   const steps = [

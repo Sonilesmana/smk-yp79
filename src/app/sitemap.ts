@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
-import { getPrograms, getPublishedNews } from "@/lib/services/content";
+import { getPublicNews, getPublicPrograms } from "@/lib/services/public-content";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
-  const [programs, news] = await Promise.all([getPrograms(), getPublishedNews(50)]);
+  const [programs, news] = await Promise.all([getPublicPrograms(), getPublicNews(50)]);
   const now = new Date();
 
   const staticRoutes = [

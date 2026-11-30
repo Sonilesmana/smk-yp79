@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { clientIp, getCurrentUser, logAudit } from "@/lib/auth";
 import { execute, queryOne } from "@/lib/db";
+import { revalidatePublicContent } from "@/lib/revalidate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -129,6 +130,7 @@ export async function POST(request: Request) {
       detail: `${student.full_name} tercatat ${finalStatus === "present" ? "hadir" : "terlambat"} melalui input manual.`,
       ipAddress: clientIp(request.headers),
     });
+    revalidatePublicContent();
 
     return NextResponse.json({
       ok: true,

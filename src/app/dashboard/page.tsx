@@ -85,6 +85,29 @@ export default async function DashboardHome({
             <StatCard label="Total Pengguna" value={stats.users} icon={Users} hint="Akun aktif" />
           </div>
 
+          <section className="surface-card mt-6 p-6">
+            <h2 className="text-sm font-bold text-ink">Langkah awal sebelum sistem dipakai</h2>
+            <ol className="mt-4 grid gap-3 text-sm text-muted sm:grid-cols-2 xl:grid-cols-3">
+              {[
+                { label: "Ubah password admin", href: "/dashboard/ubah-password" },
+                { label: "Isi identitas & konten website", href: "/dashboard/admin/pengaturan" },
+                { label: "Isi tahun ajaran aktif", href: "/dashboard/admin/data/academic-years" },
+                { label: "Lengkapi program keahlian di website", href: "/dashboard/admin/data/programs" },
+                { label: "Impor guru, siswa, dan kelas", href: "/dashboard/admin/data/teachers" },
+                { label: "Publikasikan berita & prestasi", href: "/dashboard/admin/cms/berita" },
+              ].map((step, index) => (
+                <li key={step.href} className="rounded-xl border border-line bg-canvas p-4">
+                  <Link href={step.href} className="flex items-start gap-3 transition hover:text-brand-blue">
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-navy-900 text-[11px] font-bold text-white">
+                      {index + 1}
+                    </span>
+                    <span className="font-semibold">{step.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+
           <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
             <section className="surface-card p-6">
               <h2 className="text-sm font-bold text-ink">Aktivitas Terbaru</h2>

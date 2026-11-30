@@ -63,7 +63,8 @@ const dashboardForRole: Record<string, string> = {
 const dataItems: MenuItem[] = [
   { label: "Tahun Ajaran", href: "/dashboard/admin/data/academic-years", icon: CalendarDays, permission: "academic.view" },
   { label: "Semester", href: "/dashboard/admin/data/semesters", icon: CalendarClock, permission: "academic.view" },
-  { label: "Program Keahlian", href: "/dashboard/admin/data/departments", icon: GraduationCap, permission: "departments.view" },
+  { label: "Program Keahlian (Website)", href: "/dashboard/admin/data/programs", icon: GraduationCap, permission: "departments.view" },
+  { label: "Jurusan / Kompetensi", href: "/dashboard/admin/data/departments", icon: GraduationCap, permission: "departments.view" },
   { label: "Kelas", href: "/dashboard/admin/data/classes", icon: School, permission: "classes.view" },
   { label: "Data Guru", href: "/dashboard/admin/data/teachers", icon: UserRound, permission: "teachers.view" },
   { label: "Data Siswa", href: "/dashboard/admin/data/students", icon: Users, permission: "students.view" },

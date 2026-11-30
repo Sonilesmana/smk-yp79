@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { displayValue, type ResourceDef } from "@/lib/admin/resources";
 import type { SelectOption } from "@/lib/admin/options";
+import { parseList } from "@/lib/utils";
 
 type Row = Record<string, unknown>;
 type Credential = { name: string; username: string; password: string };
@@ -92,9 +93,11 @@ export function DataManager({
       values[field.key] =
         field.kind === "boolean"
           ? Number(raw ?? 0) === 1
-          : raw === null || raw === undefined
-            ? ""
-            : (raw as FormValue);
+          : field.kind === "list"
+            ? parseList(raw).join("\n")
+            : raw === null || raw === undefined
+              ? ""
+              : (raw as FormValue);
     }
     setForm(values);
     setFieldErrors({});
@@ -481,7 +484,7 @@ export function DataManager({
               {resource.fields.map((field) => {
                 const value = form[field.key] ?? "";
                 const error = fieldErrors[field.key];
-                const wide = field.kind === "textarea";
+                const wide = field.kind === "textarea" || field.kind === "list";
                 return (
                   <div key={field.key} className={wide ? "sm:col-span-2" : ""}>
                     <label className="label" htmlFor={`f-${field.key}`}>
@@ -510,7 +513,7 @@ export function DataManager({
                           <option key={option.value} value={option.value}>{option.label}</option>
                         ))}
                       </select>
-                    ) : field.kind === "textarea" ? (
+                    ) : field.kind === "textarea" || field.kind === "list" ? (
                       <textarea
                         id={`f-${field.key}`}
                         rows={3}
