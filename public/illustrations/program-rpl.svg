@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs><linearGradient id="b" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse"><stop stop-color="#1E3A8A"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>
+  <rect width="800" height="600" rx="32" fill="url(#b)"/>
+  <circle cx="120" cy="120" r="140" fill="#38BDF8" opacity=".14"/>
+  <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
+    <path d="M280 210 180 300l100 90M520 210l100 90-100 90M450 180 350 420"/>
+    <rect x="330" y="250" width="140" height="110" rx="12" opacity=".6"/>
+  </g>
+  <circle cx="450" cy="180" r="14" fill="#38BDF8"/>
+  <circle cx="350" cy="420" r="14" fill="#38BDF8"/>
+  <text x="400" y="540" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="30" font-weight="800" fill="#fff" opacity=".9">RPL</text>
+</svg>

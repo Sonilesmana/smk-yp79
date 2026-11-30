@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+data/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+.env
+.env.local
+.env.*.local
+.DS_Store
+npm-debug.log*
+yarn-error.log*
+.vercel
+*.tsbuildinfo
+next-env.d.ts

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" rx="24" fill="#EDE9FE"/>
+  <circle cx="650" cy="480" r="140" fill="#A5B4FC" opacity=".45"/>
+  <path d="M400 150 620 270 400 390 180 270 400 150Z" fill="#fff" stroke="#2563EB" stroke-width="5"/>
+  <path d="M400 390v90M300 440l100 40 100-40" stroke="#123C70" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="400" cy="270" r="34" fill="#38BDF8"/>
+  <text x="400" y="555" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#123C70">Kegiatan 3</text>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs><linearGradient id="c" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse"><stop stop-color="#0F2F5C"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>
+  <rect width="800" height="600" rx="32" fill="url(#c)"/>
+  <circle cx="680" cy="480" r="160" fill="#38BDF8" opacity=".13"/>
+  <g stroke="#fff" stroke-width="5" fill="none" opacity=".9" stroke-linecap="round">
+    <rect x="250" y="190" width="300" height="210" rx="16"/>
+    <path d="M300 250h200M300 300h130M300 350h170"/>
+    <circle cx="540" cy="340" r="26"/>
+    <path d="M400 400v50M340 450h120"/>
+  </g>
+  <circle cx="540" cy="340" r="10" fill="#38BDF8"/>
+  <text x="400" y="540" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="30" font-weight="800" fill="#fff" opacity=".9">ELEKTRONIKA</text>
+</svg>
