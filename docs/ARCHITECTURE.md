@@ -59,8 +59,8 @@ Jadwal dengan deteksi bentrok, sesi absensi + check-in manual kode/token QR, kor
 ### Tahap 4 — Integrasi ✅
 CMS berita/prestasi/galeri/pengumuman, PPDB admin + penerimaan siswa, notifikasi internal, relasi orang tua–siswa, portal orang tua, dashboard eksekutif, ekspor Excel/PDF, dan audit log lintas modul.
 
-### Tahap 5 — QA & Deployment ✅ (lokal)
-`npm run db:init` idempotent, `npm run typecheck`, `npm run build`, `npm audit`, dan `npm run smoke` (72/72 pemeriksaan) lolos. Deployment produksi mengikuti [DEPLOYMENT.md](DEPLOYMENT.md).
+### Tahap 5 — QA & Deployment ✅
+`npm run db:init` idempotent, `npm run typecheck`, `npm run build`, `npm audit`, dan `npm run smoke` (72/72 pemeriksaan) lolos. Deploy produksi sudah berjalan di Vercel dengan database Turso; detail dan verifikasinya ada di [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Pengujian
 

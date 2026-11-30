@@ -2,6 +2,22 @@
 
 Repository yang dipakai: **https://github.com/Sonilesmana/smk-yp79**
 
+## Status deploy aktual
+
+| Item | Nilai |
+| --- | --- |
+| GitHub | `Sonilesmana/smk-yp79`, branch `main`, commit awal `914ff80` |
+| Vercel project | `slp-roject1/smk-yp79` |
+| Production URL | https://smk-yp79.vercel.app |
+| Database | Turso `smk-yp79-prod` |
+| Environment | `SESSION_SECRET`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `NEXT_PUBLIC_SITE_URL` |
+| Framework preset | `nextjs` |
+| Git connection | Terhubung; `main` adalah production branch |
+| Deployment Protection | SSO protection dimatikan agar website publik bisa diakses |
+| Verifikasi | `/`, `/berita`, `/robots.txt`, login admin, `/dashboard/admin`, `/api/reports/summary` semuanya `200` |
+
+> Akun admin produksi masih memakai password awal `Admin123!`. Segera ganti setelah login pertama.
+
 ## 1. Siapkan repository GitHub
 
 Git CLI tersedia secara portabel di mesin ini. Jika Git belum ada di `PATH`, sesuaikan path berikut:
@@ -52,11 +68,15 @@ Perintah ini membuat seluruh tabel dan data placeholder. Setelah itu, `.env.loca
 
 ## 4. Deploy di Vercel
 
-Vercel CLI sudah terpasang global dan terautentikasi sebagai `sonilesmana`.
+Vercel CLI sudah terpasang global dan terautentikasi sebagai `sonilesmana`. Project sudah di-link ke `slp-roject1/smk-yp79` dan terhubung dengan repository GitHub.
 
 ```bash
-vercel link
+vercel link --yes --project smk-yp79
+vercel git connect https://github.com/Sonilesmana/smk-yp79.git
+vercel project update --framework nextjs --auto-detect build-command --auto-detect output-directory --yes
 ```
+
+> Framework preset harus `nextjs`. Saat preset masih `other`, Vercel mengira output directory adalah `public` sehingga semua halaman mengembalikan `404`. Setelah preset diperbaiki dan di-deploy ulang, halaman berjalan normal.
 
 Pilih/team dan project yang sesuai, lalu set environment variable untuk produksi:
 
@@ -104,7 +124,8 @@ Status di mesin ini:
 
 - Vercel CLI `68.0.0`, terautentikasi sebagai `sonilesmana`.
 - Plugin `github:vercel/vercel-plugin` terpasang global di `~/.config/opencode/opencode.json`.
-- MCP `vercel` disediakan oleh plugin (endpoint `https://mcp.vercel.com`). Buka `/mcps` di OpenCode dan lakukan autentikasi OAuth bila diminta.
+- MCP `vercel` juga terdaftar eksplisit secara global dengan endpoint `https://mcp.vercel.com`.
+- Jika `opencode mcp list` masih menampilkan `needs authentication`, buka `/mcps`, pilih `vercel`, lalu ulangi OAuth dan restart OpenCode. Status koneksi tidak diklaim terverifikasi dari sesi ini.
 
 ## Catatan penting
 

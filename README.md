@@ -2,7 +2,7 @@
 
 Satu aplikasi Next.js untuk website publik sekaligus portal manajemen sekolah: berita, galeri, PPDB, autentikasi, RBAC, dashboard per peran, jadwal, absensi QR manual, nilai, e-learning, CMS, notifikasi, portal orang tua, dan laporan.
 
-> **Status implementasi: Tahap 1–5 selesai dan tervalidasi lokal.** Build produksi, typecheck, audit dependensi, dan smoke test runtime 72/72 pemeriksaan lolos. Deploy ke Vercel memerlukan variabel lingkungan produksi (Turso + secret). Lihat [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+> **Status implementasi: Tahap 1–5 selesai, tervalidasi lokal, dan sudah deploy produksi.** Build produksi, typecheck, audit dependensi, smoke test runtime 72/72 pemeriksaan, serta verifikasi produksi di Vercel lolos. Lihat [DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Kenapa tidak Laravel + MySQL?
 
@@ -66,13 +66,16 @@ npm run smoke       # uji runtime (server harus berjalan; data uji dibersihkan o
 - `ppdb_documents` bisa dibaca di admin, tetapi formulir publik belum mengunggah berkas.
 - PDF berisi tabel data mentah dan judul/tanggal; tidak ada grafik/tanda tangan.
 
-## Deploy ringkas
+## Deploy aktual
 
-1. Push project ke repository GitHub `Sonilesmana/smk-yp79`.
-2. Buat database Turso dan simpan `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`.
-3. Di Vercel: Import repository → tambahkan `SESSION_SECRET`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `NEXT_PUBLIC_SITE_URL`.
-4. Jalankan `npm run db:init` dari lokal dengan env Turso terisi agar skema & seed masuk ke database produksi.
-5. Deploy, lalu verifikasi halaman publik, login, dashboard, dan API.
+- GitHub: https://github.com/Sonilesmana/smk-yp79
+- Vercel: https://smk-yp79.vercel.app
+- Database produksi: Turso `smk-yp79-prod`
+- Git repository sudah terhubung ke Vercel (branch `main` → production).
+- Environment variable produksi: `SESSION_SECRET`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `NEXT_PUBLIC_SITE_URL`.
+- Halaman publik dapat diakses tanpa login Vercel; dashboard tetap dilindungi oleh autentikasi aplikasi.
+
+Verifikasi produksi: Beranda, Berita, dan `robots.txt` merespons `200`; login admin, dashboard admin, dan ringkasan laporan juga `200`.
 
 Detail lengkap ada di [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
