@@ -9,7 +9,7 @@ Repository yang dipakai: **https://github.com/Sonilesmana/smk-yp79**
 | GitHub | `Sonilesmana/smk-yp79`, branch `main`, commit awal `914ff80` |
 | Vercel project | `slp-roject1/smk-yp79` |
 | Production URL | https://smk-yp79.vercel.app |
-| Deployment performa | `dpl_9u7DrJbubmgWDbtdUhYZba52cis8` |
+| Deployment produksi | Otomatis dari `main` setiap push (Vercel Git integration) |
 | Database | Turso `smk-yp79-prod` (Tokyo) |
 | Vercel Functions | Region `hnd1` (Tokyo) melalui `vercel.json` |
 | Environment | `SESSION_SECRET`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `NEXT_PUBLIC_SITE_URL` |
