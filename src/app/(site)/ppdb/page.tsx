@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { CheckCircle2, ClipboardCheck, FileText, Users } from "lucide-react";
 import { PPDBForm } from "@/components/site/PPDBForm";
 import { PageHero } from "@/components/site/PageHero";
-import { PlaceholderBadge } from "@/components/site/PlaceholderBadge";
 import { getPublicDepartments, getPublicSettings } from "@/lib/services/public-content";
 
 export const metadata: Metadata = { title: "PPDB Online" };
@@ -39,7 +38,6 @@ export default async function PPDBPage() {
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-navy-50 text-navy-900">
                   <Icon className="h-5 w-5" />
                 </span>
-                <PlaceholderBadge show={Boolean(settings.ppdb_year?.is_placeholder)} />
               </div>
               <h2 className="mt-4 text-sm font-bold text-ink">{title}</h2>
               <p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted">{body}</p>

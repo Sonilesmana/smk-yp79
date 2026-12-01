@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays } from "lucide-react";
 import sanitizeHtml from "sanitize-html";
 import { PageHero } from "@/components/site/PageHero";
-import { PlaceholderBadge } from "@/components/site/PlaceholderBadge";
 import { getPublicNews, getPublicNewsBySlug } from "@/lib/services/public-content";
 import { formatDate } from "@/lib/utils";
 
@@ -49,7 +48,6 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ slu
           <span className="rounded-full bg-navy-50 px-2.5 py-1 font-bold text-navy-900">
             {news.category_name || "Umum"}
           </span>
-          <PlaceholderBadge show={Boolean(news.is_placeholder)} />
         </div>
         <div className="prose-school mt-8 rounded-3xl border border-line bg-white p-6 sm:p-10">
           <div

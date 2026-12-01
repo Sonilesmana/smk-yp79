@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Award, BriefcaseBusiness, FlaskConical, Laptop } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
-import { PlaceholderBadge } from "@/components/site/PlaceholderBadge";
 import { getPublicProgramBySlug, getPublicPrograms } from "@/lib/services/public-content";
 import { parseList } from "@/lib/utils";
 
@@ -68,7 +67,6 @@ export default async function ProgramDetailPage({
           <div className="surface-card p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-ink">Tentang program</h2>
-              <PlaceholderBadge show={Boolean(program.is_placeholder)} />
             </div>
             <p className="mt-3 text-sm leading-8 text-muted">{program.description}</p>
             <p className="mt-4 rounded-xl bg-navy-50 p-4 text-xs leading-6 text-navy-900">

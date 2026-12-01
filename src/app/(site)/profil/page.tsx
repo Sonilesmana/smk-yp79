@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Building2, GraduationCap, Target, Users } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
-import { PlaceholderBadge } from "@/components/site/PlaceholderBadge";
 import { ProgramCard } from "@/components/site/Cards";
 import { getPublicPrograms, getPublicSettings } from "@/lib/services/public-content";
 
@@ -33,7 +32,6 @@ export default async function ProfilPage() {
                 <h2 className="flex items-center gap-2 text-sm font-bold text-ink">
                   <Icon className="h-4 w-4 text-brand-blue" /> {label}
                 </h2>
-                <PlaceholderBadge show={Boolean(settings[key]?.is_placeholder)} />
               </div>
               <p className="mt-3 whitespace-pre-line text-sm leading-8 text-muted">{value(key)}</p>
             </section>

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, Trophy } from "lucide-react";
-import { PlaceholderBadge } from "@/components/site/PlaceholderBadge";
 import { cn, formatDate, parseList } from "@/lib/utils";
 import type { Achievement, NewsItem, Program } from "@/types";
 
@@ -26,7 +25,6 @@ export function ProgramCard({ program }: { program: Program }) {
           <span className="rounded-full bg-navy-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-navy-900">
             Program Keahlian
           </span>
-          <PlaceholderBadge show={Boolean(program.is_placeholder)} />
         </div>
         <h3 className="text-base font-bold leading-snug text-ink">{program.name}</h3>
         <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted">{program.description}</p>
@@ -71,7 +69,6 @@ export function NewsCard({ news }: { news: NewsItem }) {
           <span className="inline-flex items-center gap-1 text-[11px] text-muted">
             <CalendarDays className="h-3.5 w-3.5" /> {formatDate(news.published_at)}
           </span>
-          <PlaceholderBadge show={Boolean(news.is_placeholder)} />
         </div>
         <h3 className="line-clamp-2 text-base font-bold leading-snug text-ink">{news.title}</h3>
         <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted">{news.summary}</p>
@@ -100,7 +97,6 @@ export function AchievementCard({ achievement, compact = false }: { achievement:
           {achievement.level && (
             <span className="text-[10px] font-semibold text-muted">• {achievement.level}</span>
           )}
-          <PlaceholderBadge show={Boolean(achievement.is_placeholder)} />
         </div>
         <h3 className="mt-1 truncate text-sm font-bold text-ink">{achievement.title}</h3>
         <p className="mt-0.5 truncate text-xs text-muted">

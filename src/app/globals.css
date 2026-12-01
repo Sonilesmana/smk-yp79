@@ -68,10 +68,6 @@ body {
   .label {
     @apply mb-1.5 block text-sm font-semibold text-ink;
   }
-
-  .placeholder-note {
-    @apply inline-flex items-center gap-1 rounded-full bg-warning/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-warning;
-  }
 }
 
 .prose-school h2 {

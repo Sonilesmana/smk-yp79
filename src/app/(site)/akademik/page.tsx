@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarDays, ClipboardList, Clock3, GraduationCap, LockKeyhole } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
-import { PlaceholderBadge } from "@/components/site/PlaceholderBadge";
 import {
   getPublicAcademicCounts,
   getPublicAcademicYears,
@@ -45,7 +44,6 @@ export default async function AkademikPage() {
         <section className="surface-card p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-ink">Tahun Ajaran</h2>
-            {years.some((year) => year.is_active) && <PlaceholderBadge />}
           </div>
           {years.length > 0 ? (
             <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

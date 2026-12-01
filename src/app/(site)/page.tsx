@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { AchievementCard, NewsCard, ProgramCard } from "@/components/site/Cards";
 import { GalleryGrid } from "@/components/site/GalleryGrid";
-import { PlaceholderBadge } from "@/components/site/PlaceholderBadge";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import {
   getPublicAchievements,
@@ -71,7 +70,6 @@ export default async function HomePage() {
               <p className="text-lg font-bold text-navy-900 sm:text-xl">
                 {value("tagline", "Tagline belum diisi.")}
               </p>
-              <PlaceholderBadge show={Boolean(settings.tagline?.is_placeholder)} />
             </div>
             <p className="mt-4 max-w-xl text-sm leading-8 text-muted sm:text-base">
               {value("short_description", "Deskripsi singkat sekolah belum diisi.")}
@@ -156,7 +154,6 @@ export default async function HomePage() {
               href="/profil"
               linkLabel="Profil lengkap"
             />
-            <PlaceholderBadge show={Boolean(settings.history?.is_placeholder)} />
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-line bg-white p-5">
                 <p className="text-xs font-bold uppercase tracking-wide text-brand-blue">Visi</p>
