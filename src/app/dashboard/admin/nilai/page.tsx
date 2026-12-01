@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { GradeManager } from "@/components/dashboard/GradeManager";
 import { PageTitle } from "@/components/dashboard/PageTitle";
 import { requirePermission } from "@/lib/auth";
-import { hasPermission } from "@/lib/rbac";
+import { hasAnyPermission } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export default async function AdminNilaiPage() {
         title="Manajemen Nilai"
         description="Atur komponen bobot dan input nilai siswa per mata pelajaran. Setiap perubahan tercatat di audit log."
       />
-      <GradeManager canManage={hasPermission(user.role, "grades.manage")} />
+      <GradeManager canManage={hasAnyPermission(user.roles, "grades.manage")} />
     </>
   );
 }

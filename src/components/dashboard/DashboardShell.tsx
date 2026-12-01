@@ -32,7 +32,7 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
-import { hasPermission, ROLE_LABELS } from "@/lib/rbac";
+import { hasAnyPermission, ROLE_LABELS } from "@/lib/rbac";
 import { cn, initials } from "@/lib/utils";
 import type { AuthUser } from "@/types";
 
@@ -126,19 +126,21 @@ export function DashboardShell({
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
+  const roles = user.roles?.length ? user.roles : [user.role];
   const allowed = (items: MenuItem[]) =>
     items.filter(
       (item) =>
-        (!item.permission || hasPermission(user.role, item.permission)) &&
-        (!item.role || item.role === user.role),
+        (!item.permission || hasAnyPermission(roles, item.permission)) &&
+        (!item.role || roles.includes(item.role)),
     );
+  const primaryDashboard = roles.map((role) => dashboardForRole[role]).find(Boolean);
 
   const sections = [
     {
       title: "Menu Utama",
       items: [
         { label: "Ringkasan", href: "/dashboard", icon: LayoutDashboard },
-        ...roleDashboards.filter((item) => dashboardForRole[user.role] === item.href),
+        ...roleDashboards.filter((item) => primaryDashboard === item.href),
       ] as MenuItem[],
     },
     { title: "Data Master", items: allowed(dataItems) },
@@ -240,7 +242,9 @@ export function DashboardShell({
             <div className="min-w-0">
               <p className="truncate text-xs font-bold">{user.full_name}</p>
               <p className="truncate text-[10px] text-white/50">
-                {ROLE_LABELS[user.role as keyof typeof ROLE_LABELS] || user.role}
+                {roles
+                  .map((role) => ROLE_LABELS[role as keyof typeof ROLE_LABELS] || role)
+                  .join(" · ")}
               </p>
             </div>
           </div>

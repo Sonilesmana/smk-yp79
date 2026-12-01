@@ -29,8 +29,9 @@ Komponen reusable ada di `src/components`. Tipe bersama di `src/types`.
 - Session berupa JWT HS256 di cookie `httpOnly`, `secure` saat produksi, `sameSite=lax`, berlaku 7 hari.
 - Kunci penandatanganan berasal dari `SESSION_SECRET`; aplikasi produksi menolak berjalan tanpa secret.
 - Pembatasan percobaan login: 5 kali gagal per akun → kunci 15 menit; 20 gagal per IP → kunci 15 menit.
-- 9 peran: Super Admin, Admin Sekolah, Kepala Sekolah, Wakil Kepala Sekolah, Guru, Wali Kelas, Siswa, Orang Tua, Operator.
-- Permission granular (mis. `students.view`, `grades.manage`, `reports.export`) didefinisikan di `src/lib/rbac.ts` dan diseeded ke tabel `permissions` / `role_permissions`.
+- 15 peran: 9 peran awal ditambah Kurikulum, Kesiswaan, BK, Hubin, Petugas Absen, dan Kaprog.
+- Multi-role: `users.role` tetap peran utama; peran tambahan disimpan di `user_roles`. Guard memakai `hasAnyPermission(user.roles, ...)`.
+- Permission granular (61 key, mis. `students.view`, `grades.manage`, `reports.export`, `coordination.manage`, `counseling.manage`) didefinisikan di `src/lib/rbac.ts` dan diseeded ke tabel `permissions` / `role_permissions`.
 - Relasi orang tua–siswa wajib diverifikasi admin (`parent_student.verified_at`) sebelum data anak tampil.
 - Nilai dan data akademik hanya dapat diakses melalui endpoint privat; halaman publik tidak menampilkan data tersebut.
 
@@ -61,6 +62,9 @@ CMS berita/prestasi/galeri/pengumuman, PPDB admin + penerimaan siswa, notifikasi
 
 ### Tahap 5 — QA & Deployment ✅
 `npm run db:init` idempotent, `npm run typecheck`, `npm run build`, `npm audit`, dan `npm run smoke` (72/72 pemeriksaan) lolos. Deploy produksi sudah berjalan di Vercel dengan database Turso; detail dan verifikasinya ada di [DEPLOYMENT.md](DEPLOYMENT.md).
+
+### Tahap 6 — Sistem 15 Role & Koordinasi (berjalan)
+Fase 1 selesai: 15 role, 61 permission, multi-role, dan pembuatan akun dengan peran tambahan. Rancangan lengkap ada di [SISTEM-15-ROLE.md](SISTEM-15-ROLE.md). Fase berikutnya: Pusat Koordinasi Sekolah + workflow persetujuan, lalu modul Kesiswaan/BK/Hubin/Kaprog.
 
 ## Pengujian
 

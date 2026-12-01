@@ -4,6 +4,8 @@ export interface AuthUser {
   email: string;
   full_name: string;
   role: string;
+  /** Semua peran yang dimiliki pengguna (multi-role). */
+  roles: string[];
   status: string;
   must_change_password: number;
   last_login_at: string | null;

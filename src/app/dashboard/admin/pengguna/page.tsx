@@ -2,7 +2,7 @@ import { PageTitle } from "@/components/dashboard/PageTitle";
 import { CreateUserForm } from "@/components/dashboard/CreateUserForm";
 import { requirePermission } from "@/lib/auth";
 import { queryAll } from "@/lib/db";
-import { hasPermission, ROLES, ROLE_LABELS } from "@/lib/rbac";
+import { hasAnyPermission, ROLES, ROLE_LABELS } from "@/lib/rbac";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +35,7 @@ export default async function UsersPage() {
         title="Manajemen Pengguna"
         description="Kelola akun dan peran. Hak akses diperiksa kembali di server pada setiap permintaan."
       />
-      {hasPermission(user.role, "users.manage") && (
+      {hasAnyPermission(user.roles, "users.manage") && (
         <div className="mb-6">
           <CreateUserForm roles={ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] }))} />
         </div>

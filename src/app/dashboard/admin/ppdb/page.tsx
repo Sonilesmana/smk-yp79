@@ -2,7 +2,7 @@ import { PageTitle } from "@/components/dashboard/PageTitle";
 import { PpdbAdminManager } from "@/components/dashboard/PpdbAdminManager";
 import { getOptionsForResource, type SelectOption } from "@/lib/admin/options";
 import { requirePermission } from "@/lib/auth";
-import { hasPermission } from "@/lib/rbac";
+import { hasAnyPermission } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,7 @@ export default async function PpdbAdminPage() {
         description="Verifikasi pendaftaran, perbarui status, dan terima pendaftar menjadi siswa."
       />
       <PpdbAdminManager
-        canManage={hasPermission(user.role, "ppdb.manage")}
+        canManage={hasAnyPermission(user.roles, "ppdb.manage")}
         options={options}
       />
     </>

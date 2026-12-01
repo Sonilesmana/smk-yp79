@@ -4,7 +4,7 @@ import { AttendanceRecordsTable } from "@/components/dashboard/AttendanceRecords
 import { PageTitle } from "@/components/dashboard/PageTitle";
 import { requirePermission } from "@/lib/auth";
 import { queryAll, queryOne } from "@/lib/db";
-import { hasPermission } from "@/lib/rbac";
+import { hasAnyPermission } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +26,7 @@ export default async function AttendanceRecordsPage({
 }) {
   const user = await requirePermission("attendance.view");
   const { id } = await params;
-  const canManage = hasPermission(user.role, "attendance.manage");
+  const canManage = hasAnyPermission(user.roles, "attendance.manage");
 
   let session: SessionInfo | null = null;
   let studentOptions: Option[] = [];

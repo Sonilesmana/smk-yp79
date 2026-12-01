@@ -2,8 +2,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 import { compare, hash } from "bcryptjs";
-import { db, execute, queryOne } from "@/lib/db";
-import { hasPermission } from "@/lib/rbac";
+import { db, execute, queryAll, queryOne } from "@/lib/db";
+import { hasAnyPermission, hasAnyRole } from "@/lib/rbac";
 import type { AuthUser, SessionPayload } from "@/types";
 
 export const SESSION_COOKIE = "smk_session";
@@ -71,12 +71,27 @@ export async function getSessionPayload(): Promise<SessionPayload | null> {
 export async function getCurrentUser(): Promise<AuthUser | null> {
   const session = await getSessionPayload();
   if (!session) return null;
-  return queryOne<AuthUser>(
+  const user = await queryOne<AuthUser>(
     `SELECT id, username, email, full_name, role, status, must_change_password, last_login_at
        FROM users
       WHERE id = ? AND status = 'active' AND deleted_at IS NULL`,
     [session.sub],
   );
+  if (!user) return null;
+
+  let assigned: { role: string }[] = [];
+  try {
+    assigned = await queryAll<{ role: string }>(
+      `SELECT role FROM user_roles WHERE user_id = ? ORDER BY role`,
+      [user.id],
+    );
+  } catch {
+    // Fallback untuk database produksi yang belum menjalankan migrasi multi-role.
+    assigned = [];
+  }
+  const roles = assigned.length > 0 ? assigned.map((item) => item.role) : [user.role];
+  if (!roles.includes(user.role)) roles.unshift(user.role);
+  return { ...user, roles };
 }
 
 export async function requireUser(): Promise<AuthUser> {
@@ -87,7 +102,7 @@ export async function requireUser(): Promise<AuthUser> {
 
 export async function requireAnyRole(roles: string[]): Promise<AuthUser> {
   const user = await requireUser();
-  if (!roles.includes(user.role)) {
+  if (!hasAnyRole(user.roles, roles)) {
     redirect("/dashboard?error=forbidden");
   }
   return user;
@@ -95,7 +110,7 @@ export async function requireAnyRole(roles: string[]): Promise<AuthUser> {
 
 export async function requirePermission(permission: string): Promise<AuthUser> {
   const user = await requireUser();
-  if (!hasPermission(user.role, permission)) {
+  if (!hasAnyPermission(user.roles, permission)) {
     redirect("/dashboard?error=forbidden");
   }
   return user;
@@ -107,7 +122,7 @@ export async function apiGuard(
 ): Promise<{ user: AuthUser } | { status: number; error: string }> {
   const user = await getCurrentUser();
   if (!user) return { status: 401, error: "Belum login." };
-  if (!hasPermission(user.role, permission)) {
+  if (!hasAnyPermission(user.roles, permission)) {
     return { status: 403, error: "Tidak memiliki hak akses." };
   }
   return { user };

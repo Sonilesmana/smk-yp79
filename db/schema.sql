@@ -50,6 +50,18 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
 CREATE INDEX IF NOT EXISTS idx_users_status ON users(status);
 
+-- Multi-role: users.role tetap menjadi peran utama, tabel ini menambah peran lain.
+-- scope_type/scope_id disiapkan untuk pembatasan kelas, jurusan, mapel, atau program kerja.
+CREATE TABLE IF NOT EXISTS user_roles (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  role TEXT NOT NULL REFERENCES roles(name),
+  scope_type TEXT NOT NULL DEFAULT 'school',
+  scope_id TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, role, scope_type, scope_id)
+);
+CREATE INDEX IF NOT EXISTS idx_user_roles_user ON user_roles(user_id);
+
 CREATE TABLE IF NOT EXISTS login_attempts (
   id TEXT PRIMARY KEY,
   attempt_key TEXT NOT NULL,

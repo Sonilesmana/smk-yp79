@@ -2,7 +2,7 @@ import { AttendanceSessionManager } from "@/components/dashboard/AttendanceSessi
 import { PageTitle } from "@/components/dashboard/PageTitle";
 import { requirePermission } from "@/lib/auth";
 import { queryAll } from "@/lib/db";
-import { hasPermission } from "@/lib/rbac";
+import { hasAnyPermission } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +45,7 @@ export default async function AttendanceSessionsPage() {
       />
       <AttendanceSessionManager
         options={options}
-        canManage={hasPermission(user.role, "attendance.manage")}
+        canManage={hasAnyPermission(user.roles, "attendance.manage")}
       />
     </>
   );

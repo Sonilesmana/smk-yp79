@@ -1,7 +1,7 @@
 import { ScheduleManager } from "@/components/dashboard/ScheduleManager";
 import { PageTitle } from "@/components/dashboard/PageTitle";
 import { requirePermission } from "@/lib/auth";
-import { hasPermission } from "@/lib/rbac";
+import { hasAnyPermission } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +14,7 @@ export default async function SchedulesPage() {
         title="Jadwal Pelajaran"
         description="Atur jadwal kelas dan guru. Bentrok jadwal akan ditolak otomatis."
       />
-      <ScheduleManager canManage={hasPermission(user.role, "schedule.manage")} />
+      <ScheduleManager canManage={hasAnyPermission(user.roles, "schedule.manage")} />
     </>
   );
 }

@@ -2,7 +2,7 @@ import { CmsNewsManager } from "@/components/dashboard/CmsNewsManager";
 import { PageTitle } from "@/components/dashboard/PageTitle";
 import { requirePermission } from "@/lib/auth";
 import { queryAll } from "@/lib/db";
-import { hasPermission } from "@/lib/rbac";
+import { hasAnyPermission } from "@/lib/rbac";
 import type { SelectOption } from "@/lib/admin/options";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +24,7 @@ export default async function CmsNewsPage() {
         description="Kelola berita pada halaman publik. Konten HTML dibersihkan otomatis sebelum disimpan."
       />
       <CmsNewsManager
-        canManage={hasPermission(user.role, "news.manage")}
+        canManage={hasAnyPermission(user.roles, "news.manage")}
         categories={options}
       />
     </>

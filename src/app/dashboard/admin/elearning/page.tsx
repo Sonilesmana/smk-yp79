@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { ElearningManager } from "@/components/dashboard/ElearningManager";
 import { PageTitle } from "@/components/dashboard/PageTitle";
 import { requirePermission } from "@/lib/auth";
-import { hasPermission } from "@/lib/rbac";
+import { hasAnyPermission } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export default async function AdminElearningPage() {
         title="E-learning"
         description="Kelola materi, tugas, dan penilaian pengumpulan siswa. Tautan file diisi sebagai teks."
       />
-      <ElearningManager canManage={hasPermission(user.role, "elearning.manage")} />
+      <ElearningManager canManage={hasAnyPermission(user.roles, "elearning.manage")} />
     </>
   );
 }

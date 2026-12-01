@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiGuard, clientIp, hashPassword, logAudit } from "@/lib/auth";
 import { execute, queryAll, queryOne } from "@/lib/db";
-import { hasPermission } from "@/lib/rbac";
+import { hasAnyPermission } from "@/lib/rbac";
 
 export const runtime = "nodejs";
 
@@ -88,7 +88,7 @@ export async function POST(request: Request) {
   }
   const { resource, ids } = parsed.data;
   const config = CONFIG[resource];
-  if (!hasPermission(guard.user.role, config.permission)) {
+  if (!hasAnyPermission(guard.user.roles, config.permission)) {
     return NextResponse.json({ error: "Tidak memiliki hak akses ke data ini." }, { status: 403 });
   }
 

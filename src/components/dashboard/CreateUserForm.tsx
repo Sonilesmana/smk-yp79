@@ -4,7 +4,14 @@ import { useState } from "react";
 import { Loader2, UserPlus } from "lucide-react";
 
 export function CreateUserForm({ roles }: { roles: { value: string; label: string }[] }) {
-  const [form, setForm] = useState({ username: "", email: "", full_name: "", role: "guru", password: "" });
+  const [form, setForm] = useState({
+    username: "",
+    email: "",
+    full_name: "",
+    role: "guru",
+    additional_roles: [] as string[],
+    password: "",
+  });
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -23,7 +30,7 @@ export function CreateUserForm({ roles }: { roles: { value: string; label: strin
       });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(data.error || "Gagal membuat akun.");
-      setForm({ username: "", email: "", full_name: "", role: "guru", password: "" });
+      setForm({ username: "", email: "", full_name: "", role: "guru", additional_roles: [], password: "" });
       setState("success");
       window.location.reload();
     } catch (error) {
@@ -55,6 +62,31 @@ export function CreateUserForm({ roles }: { roles: { value: string; label: strin
               <option key={role.value} value={role.value}>{role.label}</option>
             ))}
           </select>
+        </div>
+        <div className="sm:col-span-2">
+          <span className="label">Peran Tambahan (opsional, multi-role)</span>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 rounded-xl border border-line bg-canvas p-3">
+            {roles
+              .filter((role) => role.value !== form.role)
+              .map((role) => (
+                <label key={role.value} className="flex items-center gap-1.5 text-xs text-muted">
+                  <input
+                    type="checkbox"
+                    checked={form.additional_roles.includes(role.value)}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        additional_roles: event.target.checked
+                          ? [...current.additional_roles, role.value]
+                          : current.additional_roles.filter((item) => item !== role.value),
+                      }))
+                    }
+                  />
+                  {role.label}
+                </label>
+              ))}
+          </div>
+          <p className="mt-1 text-[11px] text-muted">Permission dari semua peran yang dipilih akan digabung.</p>
         </div>
         <div className="sm:col-span-2">
           <label className="label" htmlFor="u-password">Password Awal</label>

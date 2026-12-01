@@ -1,6 +1,6 @@
 import { PageTitle } from "@/components/dashboard/PageTitle";
 import { SettingsForm } from "@/components/dashboard/SettingsForm";
-import { hasPermission } from "@/lib/rbac";
+import { hasAnyPermission } from "@/lib/rbac";
 import { requirePermission } from "@/lib/auth";
 import { getSettings } from "@/lib/services/content";
 
@@ -15,7 +15,7 @@ export default async function SettingsPage() {
         title="Pengaturan Website"
         description="Konten yang ditampilkan pada website publik. Perubahan langsung tersedia setelah disimpan."
       />
-      <SettingsForm settings={settings} canEdit={hasPermission(user.role, "settings.manage")} />
+      <SettingsForm settings={settings} canEdit={hasAnyPermission(user.roles, "settings.manage")} />
     </>
   );
 }

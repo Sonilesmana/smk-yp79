@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { clientIp, getCurrentUser, logAudit } from "@/lib/auth";
 import { execute } from "@/lib/db";
-import { hasPermission } from "@/lib/rbac";
+import { hasAnyPermission } from "@/lib/rbac";
 import { revalidatePublicContent } from "@/lib/revalidate";
 
 export const runtime = "nodejs";
@@ -23,7 +23,7 @@ const schema = z.object({
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Belum login." }, { status: 401 });
-  if (!hasPermission(user.role, "settings.manage")) {
+  if (!hasAnyPermission(user.roles, "settings.manage")) {
     return NextResponse.json({ error: "Tidak memiliki hak akses." }, { status: 403 });
   }
   const parsed = schema.safeParse(await request.json().catch(() => null));

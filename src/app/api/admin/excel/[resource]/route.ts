@@ -2,7 +2,7 @@ import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 import { apiGuard, clientIp } from "@/lib/auth";
 import { queryAll } from "@/lib/db";
-import { hasPermission } from "@/lib/rbac";
+import { hasAnyPermission } from "@/lib/rbac";
 import { getResource, validatePayload } from "@/lib/admin/resources";
 import {
   createRow,
@@ -27,7 +27,7 @@ export async function GET(request: Request, { params }: Context) {
   if ("status" in guard) {
     return NextResponse.json({ error: guard.error }, { status: guard.status });
   }
-  if (!hasPermission(guard.user.role, "reports.export")) {
+  if (!hasAnyPermission(guard.user.roles, "reports.export")) {
     return NextResponse.json({ error: "Tidak memiliki hak ekspor data." }, { status: 403 });
   }
 

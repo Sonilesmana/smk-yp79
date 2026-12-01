@@ -4,7 +4,7 @@ import { ReportCenter, type ReportSummary } from "@/components/dashboard/ReportC
 import { StatCard } from "@/components/dashboard/StatCard";
 import { requirePermission } from "@/lib/auth";
 import { queryAll, queryOne } from "@/lib/db";
-import { hasPermission } from "@/lib/rbac";
+import { hasAnyPermission } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
@@ -138,7 +138,7 @@ export default async function LaporanPage() {
         />
       </div>
       <div className="mt-6">
-        <ReportCenter summary={summary} canExport={hasPermission(user.role, "reports.export")} />
+        <ReportCenter summary={summary} canExport={hasAnyPermission(user.roles, "reports.export")} />
       </div>
     </>
   );
