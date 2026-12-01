@@ -7,23 +7,24 @@
 
 Skema: [`db/schema.sql`](../db/schema.sql). Migrasi + seed: [`scripts/db-init.mjs`](../scripts/db-init.mjs).
 
-`npm run db:init` aman dijalankan berulang kali (menggunakan `CREATE TABLE IF NOT EXISTS` dan `INSERT OR IGNORE`).
+`npm run db:init` aman dijalankan berulang kali (menggunakan `CREATE TABLE IF NOT EXISTS` dan `INSERT OR IGNORE`). Untuk database produksi yang tidak bisa diakses dari lokal, Super Admin dapat menjalankan `POST /api/admin/migrate` lewat menu **Dashboard → Administrasi → Migrasi Sistem**; prosesnya idempoten dan memakai DDL yang sama dengan skema.
 
 ## Kelompok tabel
 
 | Kelompok | Tabel |
 | --- | --- |
-| Identitas & akses | `users`, `roles`, `permissions`, `role_permissions`, `login_attempts`, `password_reset_requests`, `audit_logs` |
+| Identitas & akses | `users`, `roles`, `user_roles`, `permissions`, `role_permissions`, `login_attempts`, `password_reset_requests`, `audit_logs` |
 | Pengaturan & CMS | `school_settings`, `programs`, `news_categories`, `news`, `achievements`, `galleries`, `gallery_images`, `announcements`, `notifications`, `contact_messages` |
 | Administrasi akademik | `academic_years`, `semesters`, `departments`, `classes`, `teachers`, `students`, `parents`, `parent_student`, `class_students`, `subjects`, `teacher_subjects`, `schedules` |
 | Absensi | `attendance_sessions`, `attendance_records` |
 | Nilai | `grade_components`, `grades` |
 | E-learning | `learning_materials`, `assignments`, `assignment_submissions` |
 | PPDB | `ppdb_applications`, `ppdb_documents` |
+| Koordinasi & program kerja | `workflow_tasks`, `workflow_approvals`, `workflow_history`, `coordination_messages`, `meeting_agendas`, `meeting_minutes`, `school_programs`, `program_progress` |
 
 ## Relasi penting
 
-- `users.role` → `roles.name`. Hak akses konkret ada di `role_permissions` dan dicerminkan di `src/lib/rbac.ts`.
+- `users.role` adalah peran utama; peran tambahan ada di `user_roles`. Hak akses konkret ada di `role_permissions` dan dicerminkan di `src/lib/rbac.ts`. Guard memakai `hasAnyPermission(user.roles, ...)`.
 - `students.user_id` → akun login siswa; `students.class_id` → `classes`; `students.department_id` → `departments`.
 - `parent_student` menghubungkan orang tua dan siswa; akses hanya aktif setelah `verified_at` terisi.
 - `schedules` memakai `class_id`, `subject_id`, `teacher_id`, `day_of_week`, dan rentang `[start_time, end_time)`. Deteksi bentrok dicek di aplikasi untuk kelas atau guru pada hari dan tahun ajaran yang sama.
@@ -39,7 +40,7 @@ Skema: [`db/schema.sql`](../db/schema.sql). Migrasi + seed: [`scripts/db-init.mj
 Seed membuat:
 
 - 1 akun admin (`admin` / `Admin123!`, wajib ganti).
-- 9 peran + permission.
+- 15 peran + 61 permission.
 - Pengaturan website, 3 program keahlian, 3 berita, 3 prestasi, 1 album galeri berisi 4 gambar, 1 tahun ajaran, dan 3 jurusan.
 
 Semua konten contoh diberi prefix `[Contoh]` dan `is_placeholder = 1`. Setelah admin menyimpan pengaturan, flag berubah menjadi `0`. Data master seperti siswa/guru/kelas sengaja tidak diisi agar tidak mengarang data resmi.

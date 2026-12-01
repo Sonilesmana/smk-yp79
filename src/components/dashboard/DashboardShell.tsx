@@ -12,6 +12,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   ClipboardList,
+  DatabaseZap,
   ExternalLink,
   FileBarChart,
   GraduationCap,
@@ -58,6 +59,12 @@ const dashboardForRole: Record<string, string> = {
   wali_kelas: "/dashboard/guru",
   siswa: "/dashboard/siswa",
   orang_tua: "/dashboard/orang-tua",
+  kurikulum: "/dashboard/guru",
+  kaprog: "/dashboard/guru",
+  kesiswaan: "/dashboard/koordinasi",
+  bk: "/dashboard/koordinasi",
+  hubin: "/dashboard/koordinasi",
+  petugas_absen: "/dashboard/attendance/sesi",
 };
 
 const dataItems: MenuItem[] = [
@@ -76,6 +83,7 @@ const managementItems: MenuItem[] = [
   { label: "Manajemen Pengguna", href: "/dashboard/admin/pengguna", icon: UserCog, permission: "users.view" },
   { label: "Pengaturan Website", href: "/dashboard/admin/pengaturan", icon: Settings2, permission: "settings.view" },
   { label: "Audit Log", href: "/dashboard/admin/audit", icon: ShieldCheck, permission: "audit.view" },
+  { label: "Migrasi Sistem", href: "/dashboard/admin/migrasi", icon: DatabaseZap, role: "super_admin" },
 ];
 
 const academicItems: MenuItem[] = [
@@ -87,6 +95,10 @@ const academicItems: MenuItem[] = [
 const attendanceItems: MenuItem[] = [
   { label: "Sesi Absensi", href: "/dashboard/attendance/sesi", icon: CalendarClock, permission: "attendance.view" },
   { label: "Presensi", href: "/dashboard/attendance/presensi", icon: ClipboardCheck, permission: "attendance.view" },
+];
+
+const coordinationItems: MenuItem[] = [
+  { label: "Pusat Koordinasi", href: "/dashboard/koordinasi", icon: ClipboardList, permission: "coordination.view" },
 ];
 
 const cmsItems: MenuItem[] = [
@@ -146,6 +158,7 @@ export function DashboardShell({
     { title: "Data Master", items: allowed(dataItems) },
     { title: "Akademik", items: allowed(academicItems) },
     { title: "Absensi", items: allowed(attendanceItems) },
+    { title: "Koordinasi", items: allowed(coordinationItems) },
     { title: "Konten & PPDB", items: allowed(cmsItems) },
     { title: "Portal Orang Tua", items: allowed(parentItems) },
     { title: "Laporan", items: allowed(reportItems) },

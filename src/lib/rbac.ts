@@ -308,6 +308,12 @@ export function dashboardPath(role: string): string {
     wali_kelas: "/dashboard/guru",
     kepala_sekolah: "/dashboard/kepala-sekolah",
     wakil_kepala_sekolah: "/dashboard/kepala-sekolah",
+    kurikulum: "/dashboard/guru",
+    kaprog: "/dashboard/guru",
+    kesiswaan: "/dashboard/koordinasi",
+    bk: "/dashboard/koordinasi",
+    hubin: "/dashboard/koordinasi",
+    petugas_absen: "/dashboard/attendance/sesi",
   };
   return paths[role as Role] ?? "/dashboard/admin";
 }

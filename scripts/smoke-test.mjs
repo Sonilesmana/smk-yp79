@@ -118,6 +118,14 @@ async function cleanup() {
     await deleteIn("grade_components", "id", [ids.component]);
     await deleteIn("attendance_records", "session_id", [ids.session]);
     await deleteIn("attendance_sessions", "id", [ids.session]);
+    await deleteIn("coordination_messages", "task_id", [ids.workflowTask]);
+    await deleteIn("workflow_approvals", "task_id", [ids.workflowTask]);
+    await deleteIn("workflow_history", "task_id", [ids.workflowTask]);
+    await deleteIn("workflow_tasks", "id", [ids.workflowTask]);
+    await db.execute({
+      sql: "DELETE FROM notifications WHERE link = '/dashboard/koordinasi' AND created_at >= ?",
+      args: [startedAt],
+    });
     await deleteIn("schedules", "id", [ids.schedule]);
     await deleteIn("notifications", "title", ["[UJI] Notifikasi"]);
     await db.execute({
@@ -166,6 +174,17 @@ try {
   check("admin mendapat cookie", Boolean(adminCookie));
   const adminRow = await one("SELECT id FROM users WHERE username = 'admin' LIMIT 1");
   ids.adminId = adminRow?.id ?? null;
+
+  const migration = await request("migrasi sistem", "/api/admin/migrate", {
+    method: "POST",
+    cookie: adminCookie,
+  });
+  check("migrasi menghasilkan 15 role", Number(migration.json?.roles) >= 15, String(migration.json?.roles));
+  check(
+    "migrasi menghasilkan permission lengkap",
+    Number(migration.json?.permissions) >= 61,
+    String(migration.json?.permissions),
+  );
 
   const years = await request("daftar tahun ajaran", "/api/admin/data/academic-years", {
     cookie: adminCookie,
@@ -570,6 +589,75 @@ try {
   const children = await request("daftar anak", "/api/portal/anak", { cookie: parentCookie });
   check("anak terlihat di portal", (children.json?.length ?? 0) >= 1);
   await request("detail anak", `/api/portal/anak/${ids.student}`, { cookie: parentCookie });
+
+  const coordinationUsers = await request("daftar penerima koordinasi", "/api/coordination/users", {
+    cookie: adminCookie,
+  });
+  check(
+    "penerima koordinasi tersedia",
+    (coordinationUsers.json?.users ?? []).some((user) => user.id === ids.parentUser),
+  );
+  const coordinationTask = await request(
+    "buat tugas koordinasi",
+    "/api/coordination/tasks",
+    {
+      method: "POST",
+      body: {
+        title: `[UJI] Koordinasi ${stamp}`,
+        description: `[UJI] Permintaan rekap data untuk smoke test ${stamp}.`,
+        type: "data_request",
+        priority: "high",
+        recipient_id: ids.parentUser,
+        deadline: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
+      },
+      cookie: adminCookie,
+      expected: [201],
+    },
+  );
+  ids.workflowTask = coordinationTask.json?.id ?? null;
+  check(
+    "nomor referensi otomatis",
+    /^KOOR\//.test(String(coordinationTask.json?.referenceNo ?? "")),
+    coordinationTask.json?.referenceNo ?? "-",
+  );
+  await request("daftar tugas koordinasi", "/api/coordination/tasks", { cookie: adminCookie });
+  await request("detail tugas koordinasi", `/api/coordination/tasks/${ids.workflowTask}`, {
+    cookie: adminCookie,
+  });
+  await request("pesan koordinasi", "/api/coordination/messages", {
+    method: "POST",
+    body: {
+      task_id: ids.workflowTask,
+      recipient_id: ids.parentUser,
+      body: `[UJI] Pesan koordinasi ${stamp}`,
+    },
+    cookie: adminCookie,
+    expected: [201],
+  });
+  await request("setujui tugas koordinasi", `/api/coordination/tasks/${ids.workflowTask}`, {
+    method: "PATCH",
+    body: { status: "approved", note: `[UJI] Disetujui ${stamp}` },
+    cookie: adminCookie,
+  });
+  const approvedTask = await request("detail tugas setelah persetujuan", `/api/coordination/tasks/${ids.workflowTask}`, {
+    cookie: adminCookie,
+  });
+  check(
+    "riwayat status tercatat",
+    (approvedTask.json?.history ?? []).some((item) => item.to_status === "approved"),
+  );
+  check(
+    "approval tercatat",
+    (approvedTask.json?.approvals ?? []).some((item) => item.status === "approved"),
+  );
+  const coordinationPage = await request("halaman pusat koordinasi", "/dashboard/koordinasi", {
+    cookie: adminCookie,
+    raw: true,
+  });
+  check(
+    "halaman koordinasi tersedia",
+    coordinationPage.text.includes("Pusat Koordinasi Sekolah"),
+  );
 
   await request("ringkasan laporan", "/api/reports/summary", { cookie: adminCookie });
   const excel = await request("ekspor Excel", "/api/reports/export?type=students&format=excel", {

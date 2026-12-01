@@ -67,6 +67,8 @@ npm run db:init
 
 Perintah ini membuat seluruh tabel dan data placeholder. Setelah itu, `.env.local` lokal bisa dikembalikan ke mode SQLite untuk development. Jangan commit file ini.
 
+Jika secret Turso tidak bisa ditarik ke lokal, lakukan deploy dulu lalu buka `/dashboard/admin/migrasi` sebagai Super Admin dan jalankan migrasi. Endpoint `POST /api/admin/migrate` menjalankan DDL idempoten yang sama untuk menambahkan `user_roles`, 6 role baru, 61 permission, dan tabel koordinasi pada database produksi.
+
 > Vercel filesystem bersifat ephemeral. Produksi **wajib** memakai Turso, bukan file SQLite lokal.
 
 ## 4. Deploy di Vercel
@@ -111,7 +113,7 @@ Nilai `NEXT_PUBLIC_SITE_URL` harus berupa URL final, misalnya `https://smk-yp79.
 3. Buka **Pengaturan Website** dan hapus semua teks berprefix `[Contoh]`.
 4. Isi data master melalui modul administrasi; jangan biarkan data placeholder tampil sebagai data resmi.
 5. Edit konten program keahlian yang tampil di website melalui **Data Master → Program Keahlian (Website)**, bukan menu Jurusan/Kompetensi internal.
-6. Cek satu dashboard per peran yang tersedia, jadwal, absensi, nilai, e-learning, CMS, PPDB admin, notifikasi, portal orang tua, dan laporan.
+6. Cek satu dashboard per peran yang tersedia, jadwal, absensi, nilai, e-learning, CMS, PPDB admin, notifikasi, portal orang tua, laporan, dan **Pusat Koordinasi Sekolah** (buat satu tugas uji lalu hapus/arsipkan).
 7. Pastikan `robots.txt` dan `sitemap.xml` dapat diakses.
 
 ## Optimasi performa produksi

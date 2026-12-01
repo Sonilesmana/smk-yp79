@@ -530,3 +530,98 @@ CREATE TABLE IF NOT EXISTS ppdb_documents (
   notes TEXT,
   uploaded_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- ------------------------------------------------------------
+-- Pusat Koordinasi Sekolah & workflow
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS workflow_tasks (
+  id TEXT PRIMARY KEY,
+  reference_no TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  type TEXT NOT NULL CHECK (type IN ('task', 'report', 'request', 'approval', 'data_request')),
+  priority TEXT NOT NULL DEFAULT 'normal' CHECK (priority IN ('low', 'normal', 'high', 'urgent')),
+  sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE SET NULL,
+  recipient_id TEXT NOT NULL REFERENCES users(id) ON DELETE SET NULL,
+  department_id TEXT REFERENCES departments(id) ON DELETE SET NULL,
+  class_id TEXT REFERENCES classes(id) ON DELETE SET NULL,
+  program_id TEXT REFERENCES school_programs(id) ON DELETE SET NULL,
+  deadline TEXT,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'submitted', 'reviewing', 'needs_revision', 'approved', 'rejected', 'in_progress', 'completed', 'archived')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_workflow_tasks_recipient ON workflow_tasks(recipient_id, status);
+CREATE INDEX IF NOT EXISTS idx_workflow_tasks_sender ON workflow_tasks(sender_id, status);
+
+CREATE TABLE IF NOT EXISTS workflow_approvals (
+  id TEXT PRIMARY KEY,
+  task_id TEXT NOT NULL REFERENCES workflow_tasks(id) ON DELETE CASCADE,
+  approver_id TEXT NOT NULL REFERENCES users(id) ON DELETE SET NULL,
+  status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'rejected')),
+  note TEXT,
+  decided_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS workflow_history (
+  id TEXT PRIMARY KEY,
+  task_id TEXT NOT NULL REFERENCES workflow_tasks(id) ON DELETE CASCADE,
+  actor_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  from_status TEXT,
+  to_status TEXT NOT NULL,
+  note TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_workflow_history_task ON workflow_history(task_id, created_at);
+
+CREATE TABLE IF NOT EXISTS coordination_messages (
+  id TEXT PRIMARY KEY,
+  task_id TEXT NOT NULL REFERENCES workflow_tasks(id) ON DELETE CASCADE,
+  sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE SET NULL,
+  recipient_id TEXT NOT NULL REFERENCES users(id) ON DELETE SET NULL,
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS meeting_agendas (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  agenda_date TEXT NOT NULL,
+  location TEXT,
+  created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS meeting_minutes (
+  id TEXT PRIMARY KEY,
+  agenda_id TEXT NOT NULL REFERENCES meeting_agendas(id) ON DELETE CASCADE,
+  content TEXT NOT NULL,
+  follow_up_task_id TEXT REFERENCES workflow_tasks(id) ON DELETE SET NULL,
+  created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS school_programs (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT,
+  department_id TEXT REFERENCES departments(id) ON DELETE SET NULL,
+  owner_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  academic_year_id TEXT REFERENCES academic_years(id) ON DELETE SET NULL,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'submitted', 'approved', 'in_progress', 'completed', 'archived')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS program_progress (
+  id TEXT PRIMARY KEY,
+  program_id TEXT NOT NULL REFERENCES school_programs(id) ON DELETE CASCADE,
+  note TEXT NOT NULL,
+  progress_percent INTEGER NOT NULL DEFAULT 0 CHECK (progress_percent BETWEEN 0 AND 100),
+  budget REAL,
+  documentation_url TEXT,
+  created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_program_progress_program ON program_progress(program_id, created_at);

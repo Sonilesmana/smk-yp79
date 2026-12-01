@@ -2,7 +2,7 @@
 
 Satu aplikasi Next.js untuk website publik sekaligus portal manajemen sekolah: berita, galeri, PPDB, autentikasi, RBAC, dashboard per peran, jadwal, absensi QR manual, nilai, e-learning, CMS, notifikasi, portal orang tua, dan laporan.
 
-> **Status implementasi: Tahap 1–5 selesai, tervalidasi lokal, dan sudah deploy produksi.** Build produksi, typecheck, audit dependensi, smoke test runtime 72/72 pemeriksaan, serta verifikasi produksi di Vercel lolos. Halaman publik memakai cache/ISR, dan fungsi produksi ditempatkan di region Tokyo agar dekat dengan database Turso. Lihat [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+> **Status implementasi: Tahap 1–5 selesai, fondasi sistem 15 role (Fase 1–2) ditambahkan, tervalidasi lokal, dan sudah deploy produksi.** Build produksi, typecheck, audit dependensi, smoke test runtime 88/88 pemeriksaan, serta verifikasi produksi di Vercel lolos. Halaman publik memakai cache/ISR, dan fungsi produksi ditempatkan di region Tokyo agar dekat dengan database Turso. Lihat [DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Kenapa tidak Laravel + MySQL?
 
@@ -56,6 +56,8 @@ npm run smoke       # uji runtime (server harus berjalan; data uji dibersihkan o
 
 **Integrasi:** CMS Berita/Prestasi/Galeri/Pengumuman, tinjauan & verifikasi PPDB admin, penerimaan pendaftar menjadi siswa, notifikasi internal, relasi orang tua–siswa, portal orang tua, dashboard eksekutif, ekspor Excel/PDF, dan audit log untuk aksi penting.
 
+**Sistem 15 role:** 15 role dengan multi-role dan 61 permission, Pusat Koordinasi Sekolah (`/dashboard/koordinasi`) untuk tugas/permintaan data/laporan dengan nomor referensi otomatis, pesan, riwayat status, persetujuan berjenjang, dan notifikasi otomatis. Migrasi idempoten untuk produksi tersedia di `/dashboard/admin/migrasi` (Super Admin). Rancangan lengkap ada di [SISTEM-15-ROLE.md](docs/SISTEM-15-ROLE.md).
+
 **Keamanan:** Validasi Zod, sanitasi HTML, permission dicek di server, password di-hash, rate limit login/PPDB, upload tidak diaktifkan, tidak ada secret di frontend, dan histori perubahan tercatat.
 
 ## Optimasi performa
@@ -92,6 +94,7 @@ Detail lengkap ada di [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 ## Dokumentasi
 
 - [Arsitektur sistem](docs/ARCHITECTURE.md)
+- [Sistem 15 role & koordinasi](docs/SISTEM-15-ROLE.md)
 - [Database & relasi](docs/DATABASE.md)
 - [Deployment GitHub + Vercel](docs/DEPLOYMENT.md)
 - [Panduan administrator](docs/USER_GUIDE.md)

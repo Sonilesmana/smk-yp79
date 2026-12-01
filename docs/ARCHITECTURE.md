@@ -64,7 +64,7 @@ CMS berita/prestasi/galeri/pengumuman, PPDB admin + penerimaan siswa, notifikasi
 `npm run db:init` idempotent, `npm run typecheck`, `npm run build`, `npm audit`, dan `npm run smoke` (72/72 pemeriksaan) lolos. Deploy produksi sudah berjalan di Vercel dengan database Turso; detail dan verifikasinya ada di [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ### Tahap 6 — Sistem 15 Role & Koordinasi (berjalan)
-Fase 1 selesai: 15 role, 61 permission, multi-role, dan pembuatan akun dengan peran tambahan. Rancangan lengkap ada di [SISTEM-15-ROLE.md](SISTEM-15-ROLE.md). Fase berikutnya: Pusat Koordinasi Sekolah + workflow persetujuan, lalu modul Kesiswaan/BK/Hubin/Kaprog.
+Fase 1–2 selesai: 15 role, 61 permission, multi-role, Pusat Koordinasi Sekolah, workflow + notifikasi otomatis, dan migrasi idempoten untuk produksi. Rancangan lengkap ada di [SISTEM-15-ROLE.md](SISTEM-15-ROLE.md). Fase berikutnya: modul Kesiswaan/BK/Hubin/Kaprog dan dashboard khusus per role.
 
 ## Pengujian
 

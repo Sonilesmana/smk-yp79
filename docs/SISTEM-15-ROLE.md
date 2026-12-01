@@ -11,13 +11,14 @@ Dokumen fondasi untuk **satu aplikasi terintegrasi** dengan satu database, satu 
 | 15 role | **Sudah** (Fase 1) | `src/lib/rbac.ts`; 6 role baru: `kurikulum`, `kesiswaan`, `bk`, `hubin`, `petugas_absen`, `kaprog` |
 | Multi-role | **Sudah** (Fase 1) | Tabel `user_roles`; `AuthUser.roles`; guard memakai `hasAnyPermission` |
 | Permission | **Sudah** (Fase 1) | 61 permission, termasuk koordinasi, workflow, disiplin, konseling, industri, PKL, inventaris, surat, dokumen |
-| Pusat Koordinasi & workflow | **Belum** (Fase 2) | Tabel `workflow_tasks`, `workflow_approvals`, `workflow_history`, `coordination_messages`, meeting belum dibuat |
+| Pusat Koordinasi & workflow | **Sudah** (Fase 2) | `/dashboard/koordinasi`; tabel `workflow_tasks`, `workflow_approvals`, `workflow_history`, `coordination_messages`; nomor referensi `KOOR/{tahun}/{seq}`; notifikasi otomatis saat dibuat dan status berubah |
 | Modul Kesiswaan/BK/Hubin/Kaprog | **Belum** (Fase 3) | Baru permission dan role; UI/API/tabel modul menyusul |
 | Dashboard khusus 15 role | **Sebagian** | 4 dashboard role aktif; 6 role baru belum punya halaman khusus |
 | Laporan & export | **Sebagian** | Report center + PDF/Excel sudah ada; laporan per role baru menyusul |
-| Audit log & notifikasi | **Sudah (generik)** | Belum otomatis dari transisi status workflow |
+| Audit log & notifikasi | **Sudah** | Audit `WORKFLOW_TASK_CREATE` / `WORKFLOW_STATUS_UPDATE`; notifikasi internal otomatis untuk penerima tugas dan perubahan status |
+| Rapat & program kerja | **Belum** | Tabel `meeting_agendas`, `meeting_minutes`, `school_programs`, `program_progress` sudah disiapkan, UI/API menyusul |
 
-> **Catatan migrasi produksi:** tabel `user_roles` dan 6 role baru harus di-seed di database produksi (`npm run db:init` dengan env Turso) agar fitur multi-role aktif penuh. Kode sudah memiliki fallback aman jika tabel belum ada.
+> **Migrasi produksi:** buka `/dashboard/admin/migrasi` sebagai Super Admin lalu jalankan migrasi. Tombol ini memanggil `POST /api/admin/migrate`, yang idempoten dan hanya menambahkan tabel/role/permission yang belum ada. Alternatif lain: jalankan `npm run db:init` dengan env Turso. Kode memiliki fallback aman jika `user_roles` belum ada, tetapi endpoint koordinasi memerlukan tabel workflow yang baru.
 
 ---
 
@@ -413,13 +414,13 @@ Setiap transisi status wajib:
 
 | Tabel | Fungsi | Relasi kunci |
 | --- | --- | --- |
-| `users` | Satu akun untuk semua role | `id`, username, email, password_hash, status, must_change_password |
-| `roles` | 15 role sistem | `id`, code, name |
-| `user_roles` | Multi-role user | `user_id → users`, `role_id → roles`, `scope_type`, `scope_id` |
-| `permissions` | Daftar permission | `id`, code, module, action, object, scope |
-| `role_permissions` | Hak akses per role | `role_id → roles`, `permission_id → permissions` |
-| `audit_logs` | Jejak perubahan penting | `actor_id → users`, entity, entity_id, before, after, ip, waktu |
-| `notifications` | Notifikasi internal | `recipient_id → users`, `workflow_task_id`, type, status, dibaca |
+| `users` | Satu akun untuk semua role | `id`, username, email, password_hash, `role` (utama), status, must_change_password |
+| `roles` | 15 role sistem | `id`, `name`, `label`, `description` |
+| `user_roles` | Multi-role user | `user_id → users`, `role → roles.name`, `scope_type`, `scope_id` |
+| `permissions` | Daftar permission | `id`, `key`, `label`, `module` |
+| `role_permissions` | Hak akses per role | `role_id → roles`, `permission_key → permissions.key` |
+| `audit_logs` | Jejak perubahan penting | `user_id → users`, `action`, `module`, `entity_type`, `entity_id`, `detail`, `ip_address` |
+| `notifications` | Notifikasi internal | `user_id → users`, `title`, `body`, `category`, `link`, `is_read` |
 
 ### 5.2 Data master
 
@@ -435,19 +436,19 @@ Setiap transisi status wajib:
 | `teachers` | Profil guru | `user_id → users`, nip, mapel pengampu |
 | `students` | Profil siswa | `user_id`, `class_id → classes`, `department_id`, NIS, status |
 | `parents` | Profil orang tua | `user_id → users`, phone, verified |
-| `student_parents` | Relasi resmi anak–ortu | `student_id → students`, `parent_id → parents`, hubungan, verified |
+| `parent_student` | Relasi resmi anak–ortu | `student_id → students`, `parent_id → parents`, `relation`, `verified_at` |
 
 ### 5.3 Akademik & pembelajaran
 
 | Tabel | Fungsi |
 | --- | --- |
 | `schedules` | Jadwal pelajaran per kelas/mapel/guru/hari/jam |
-| `teaching_assignments` | Pembagian tugas mengajar (`teacher_id`, `subject_id`, `class_id`, `academic_year_id`) |
+| `teacher_subjects` | Pembagian tugas mengajar (`teacher_id`, `subject_id`) |
 | `learning_materials` | Materi, modul ajar, LKPD, bahan ajar |
 | `assignments` | Tugas & asesmen |
-| `submissions` | Pengumpulan tugas siswa |
-| `grades` | Nilai formatif/sumatif (`student_id`, `assignment_id`, `teacher_id`) |
-| `assessments` | Jadwal asesmen/ujian |
+| `assignment_submissions` | Pengumpulan tugas siswa |
+| `grades` | Nilai per komponen (`student_id`, `subject_id`, `semester_id`, `component_id`, `score`) |
+| `assessments` | Jadwal asesmen/ujian (direncanakan) |
 
 ### 5.4 Presensi & izin
 
